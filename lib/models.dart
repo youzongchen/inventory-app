@@ -96,7 +96,12 @@ class OverviewRow {
 
   double get stockValue => (cost ?? 0) * currentQty;
   bool get isLowStock => safetyStock != null && currentQty <= safetyStock!;
-  int get goodQty => (currentQty - damagedInStock).clamp(0, currentQty);
+  // Not clamp(0, currentQty): currentQty goes negative when 出 outnumbers 入
+  // (e.g. a duplicate 出貨 scan), and clamp throws when upper < lower.
+  int get goodQty {
+    final g = currentQty - damagedInStock;
+    return g < 0 ? 0 : g;
+  }
 }
 
 // A row currently being built up on the scan screen, before it is committed

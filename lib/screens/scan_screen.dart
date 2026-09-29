@@ -6,8 +6,7 @@ import '../state/inventory_state.dart';
 import '../widgets/new_product_dialog.dart';
 import 'barcode_camera_screen.dart';
 
-final bool _kHasCamera = defaultTargetPlatform == TargetPlatform.android ||
-    defaultTargetPlatform == TargetPlatform.iOS;
+final bool _kHasCamera = defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;
 
 class ScanScreen extends StatefulWidget {
   final String mode; // 'in' or 'out'
@@ -49,9 +48,9 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   Future<void> _scanWithCamera() async {
-    final result = await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => const BarcodeCameraScreen()),
-    );
+    final result = await Navigator.of(
+      context,
+    ).push<String>(MaterialPageRoute(builder: (_) => const BarcodeCameraScreen()));
     if (result != null && result.isNotEmpty) {
       await _handleScan(result);
     } else {
@@ -87,9 +86,7 @@ class _ScanScreenState extends State<ScanScreen> {
       return; // session is left intact so the user can retry once the connection is fixed
     }
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('已登錄 $count 筆紀錄')),
-    );
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('已登錄 $count 筆紀錄')));
     Navigator.of(context).pop();
   }
 
@@ -145,7 +142,9 @@ class _ScanScreenState extends State<ScanScreen> {
           const Divider(height: 1),
           Expanded(
             child: state.session.isEmpty
-                ? const Center(child: Text('尚未掃描任何項目', style: TextStyle(color: Colors.grey)))
+                ? const Center(
+                    child: Text('尚未掃描任何項目', style: TextStyle(color: Colors.grey)),
+                  )
                 : ListView.builder(
                     itemCount: state.session.length,
                     itemBuilder: (context, index) {
@@ -176,9 +175,15 @@ class _ScanScreenState extends State<ScanScreen> {
                                     ),
                                   ],
                                 ),
+                                // Wrap (not Row) so on a narrow phone screen the
+                                // trailing controls - 數量 especially - flow onto the
+                                // next line instead of being pushed off-screen.
                                 Padding(
-                                  padding: const EdgeInsets.only(left: 48, right: 4, bottom: 6),
-                                  child: Row(
+                                  padding: const EdgeInsets.only(left: 48, right: 4),
+                                  child: Wrap(
+                                    spacing: 12,
+                                    runSpacing: 4,
+                                    crossAxisAlignment: WrapCrossAlignment.center,
                                     children: [
                                       Chip(
                                         label: Text(row.location, style: const TextStyle(fontSize: 11)),
@@ -186,12 +191,10 @@ class _ScanScreenState extends State<ScanScreen> {
                                         materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                         padding: EdgeInsets.zero,
                                       ),
-                                      const SizedBox(width: 8),
                                       Text(
                                         '${row.time.month}/${row.time.day} ${row.time.hour.toString().padLeft(2, '0')}:${row.time.minute.toString().padLeft(2, '0')}',
                                         style: const TextStyle(fontSize: 12, color: Colors.grey),
                                       ),
-                                      const SizedBox(width: 12),
                                       InkWell(
                                         onTap: () => _pickExpiryDate(index),
                                         child: Row(
@@ -235,7 +238,6 @@ class _ScanScreenState extends State<ScanScreen> {
                                           ],
                                         ),
                                       ),
-                                      const SizedBox(width: 12),
                                       Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
@@ -262,15 +264,15 @@ class _ScanScreenState extends State<ScanScreen> {
                                           ),
                                         ],
                                       ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: TextFormField(
-                                          initialValue: row.note,
-                                          decoration: const InputDecoration(hintText: '備註', isDense: true),
-                                          onChanged: (v) => row.note = v,
-                                        ),
-                                      ),
                                     ],
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 48, right: 4, bottom: 6),
+                                  child: TextFormField(
+                                    initialValue: row.note,
+                                    decoration: const InputDecoration(hintText: '備註', isDense: true),
+                                    onChanged: (v) => row.note = v,
                                   ),
                                 ),
                               ],

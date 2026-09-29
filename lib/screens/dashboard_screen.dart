@@ -39,9 +39,9 @@ Future<void> _openUnderlyingFile(BuildContext context, InventoryState state) asy
     target = Uri.tryParse(state.sheetsSheetUrl!);
   }
   if (target == null) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('此資料來源模式沒有可直接開啟的底層檔案（網頁版本機檔案模式僅存在瀏覽器記憶體中）')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('此資料來源模式沒有可直接開啟的底層檔案（網頁版本機檔案模式僅存在瀏覽器記憶體中）')));
     return;
   }
   try {
@@ -99,50 +99,58 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final categoryKeys = byCategory.keys.toList();
 
     // Chart 2: item distribution within the selected category.
-    final withinCategory = _category == '全部'
-        ? <OverviewRow>[]
-        : allRows.where((r) => r.category == _category).toList();
+    final withinCategory = _category == '全部' ? <OverviewRow>[] : allRows.where((r) => r.category == _category).toList();
     final itemKeys = withinCategory.map((r) => r.name).toList();
 
     // Total inventory value for whatever's currently in scope (location + category filters).
-    final totalValue = (_category == '全部' ? allRows : withinCategory)
-        .fold<double>(0, (sum, r) => sum + _qtyFor(r) * (r.cost ?? 0));
+    final totalValue = (_category == '全部' ? allRows : withinCategory).fold<double>(
+      0,
+      (sum, r) => sum + _qtyFor(r) * (r.cost ?? 0),
+    );
 
     // Table rows: filtered by category + search keyword.
     var tableRows = _category == '全部' ? allRows : withinCategory;
     if (_search.trim().isNotEmpty) {
       final q = _search.trim().toLowerCase();
       tableRows = tableRows
-          .where((r) =>
-              r.name.toLowerCase().contains(q) ||
-              r.barcode.toLowerCase().contains(q) ||
-              r.brand.toLowerCase().contains(q))
+          .where(
+            (r) =>
+                r.name.toLowerCase().contains(q) ||
+                r.barcode.toLowerCase().contains(q) ||
+                r.brand.toLowerCase().contains(q),
+          )
           .toList();
     }
 
     final categoryPie = byCategory.isEmpty
         ? const _EmptyChart()
-        : PieChart(PieChartData(
-            sectionsSpace: 2,
-            centerSpaceRadius: 32,
-            sections: byCategory.entries
-                .map((e) => PieChartSectionData(
+        : PieChart(
+            PieChartData(
+              sectionsSpace: 2,
+              centerSpaceRadius: 32,
+              sections: byCategory.entries
+                  .map(
+                    (e) => PieChartSectionData(
                       value: e.value.toDouble(),
                       title: byCategory.length <= 8 ? e.key : '',
                       color: _colorFor(e.key, categoryKeys),
                       radius: 60,
                       titleStyle: const TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.bold),
-                    ))
-                .toList(),
-          ));
+                    ),
+                  )
+                  .toList(),
+            ),
+          );
 
     final itemPie = withinCategory.isEmpty
         ? const _EmptyChart()
-        : PieChart(PieChartData(
-            sectionsSpace: 2,
-            centerSpaceRadius: 32,
-            sections: withinCategory
-                .map((r) => PieChartSectionData(
+        : PieChart(
+            PieChartData(
+              sectionsSpace: 2,
+              centerSpaceRadius: 32,
+              sections: withinCategory
+                  .map(
+                    (r) => PieChartSectionData(
                       value: _qtyFor(r).toDouble(),
                       title: withinCategory.length <= 8
                           ? (r.name.length > 6 ? '${r.name.substring(0, 6)}…' : r.name)
@@ -150,9 +158,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       color: _colorFor(r.name, itemKeys),
                       radius: 60,
                       titleStyle: const TextStyle(fontSize: 9, color: Colors.white, fontWeight: FontWeight.bold),
-                    ))
-                .toList(),
-          ));
+                    ),
+                  )
+                  .toList(),
+            ),
+          );
 
     final valueStat = Center(
       child: Column(
@@ -163,12 +173,131 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: Color(0xFF2F5597)),
           ),
           const SizedBox(height: 6),
-          Text(
-            _category == '全部' ? '全部類別' : _category,
-            style: const TextStyle(color: Colors.grey, fontSize: 12),
-          ),
+          Text(_category == '全部' ? '全部類別' : _category, style: const TextStyle(color: Colors.grey, fontSize: 12)),
         ],
       ),
+    );
+
+    final filters = Wrap(
+      spacing: 16,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        DropdownButton<String>(
+          value: _location,
+          items: ['全部', ...kLocations].map((l) => DropdownMenuItem(value: l, child: Text('地點：$l'))).toList(),
+          onChanged: (v) => setState(() => _location = v!),
+        ),
+        DropdownButton<String>(
+          value: _category,
+          items: categories.map((c) => DropdownMenuItem(value: c, child: Text('類別：$c'))).toList(),
+          onChanged: (v) => setState(() => _category = v!),
+        ),
+        DropdownButton<String>(
+          value: _status,
+          items: const [
+            DropdownMenuItem(value: '良品', child: Text('狀態：良品')),
+            DropdownMenuItem(value: '毀損', child: Text('狀態：毀損')),
+          ],
+          onChanged: (v) => setState(() => _status = v!),
+        ),
+        DropdownButton<String>(
+          value: _brand,
+          items: brands.map((b) => DropdownMenuItem(value: b, child: Text('品牌：$b'))).toList(),
+          onChanged: (v) => setState(() => _brand = v!),
+        ),
+        DropdownButton<String>(
+          value: _size,
+          items: sizes.map((s) => DropdownMenuItem(value: s, child: Text('尺寸：$s'))).toList(),
+          onChanged: (v) => setState(() => _size = v!),
+        ),
+        SizedBox(
+          width: 260,
+          child: TextField(
+            controller: _searchCtrl,
+            decoration: const InputDecoration(
+              prefixIcon: Icon(Icons.search),
+              hintText: '搜尋品名 / 條碼 / 品牌',
+              isDense: true,
+              border: OutlineInputBorder(),
+            ),
+            onChanged: (v) => setState(() => _search = v),
+          ),
+        ),
+      ],
+    );
+
+    final charts = LayoutBuilder(
+      builder: (context, constraints) {
+        final isMobile = constraints.maxWidth < _mobileBreakpoint;
+        if (!isMobile) {
+          return SizedBox(
+            height: 240,
+            child: Row(
+              children: [
+                Expanded(
+                  child: _ChartCard(title: '全部類別分布（數量）', child: categoryPie),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _ChartCard(title: _category == '全部' ? '品項分布（請先選擇類別）' : '「$_category」品項分布', child: itemPie),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _ChartCard(title: '庫存金額', child: valueStat),
+                ),
+              ],
+            ),
+          );
+        }
+        // Mobile: charts are cramped 3-up, so show one larger chart at a
+        // time picked from a dropdown, plus a slim inline value stat.
+        final chartTitle = _mobileChart == 'category'
+            ? '全部類別分布（數量）'
+            : (_category == '全部' ? '品項分布（請先選擇類別）' : '「$_category」品項分布');
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                DropdownButton<String>(
+                  value: _mobileChart,
+                  items: const [
+                    DropdownMenuItem(value: 'category', child: Text('圖表：全部類別分布')),
+                    DropdownMenuItem(value: 'item', child: Text('圖表：品項分布')),
+                  ],
+                  onChanged: (v) => setState(() => _mobileChart = v!),
+                ),
+                const Spacer(),
+                Text('庫存金額：', style: const TextStyle(color: Colors.grey, fontSize: 13)),
+                Text(
+                  totalValue.toStringAsFixed(0),
+                  style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF2F5597), fontSize: 16),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 260,
+              width: double.infinity,
+              child: _ChartCard(title: chartTitle, child: _mobileChart == 'category' ? categoryPie : itemPie),
+            ),
+          ],
+        );
+      },
+    );
+
+    final table = Card(
+      child: tableRows.isEmpty
+          ? const Center(
+              child: Text('沒有符合條件的資料', style: TextStyle(color: Colors.grey)),
+            )
+          : _InventoryPlutoGrid(
+              rows: tableRows,
+              statusLabel: _status,
+              qtyFor: _qtyFor,
+              onEdit: (r) => showEditProductDialog(context, r),
+            ),
     );
 
     return Scaffold(
@@ -191,138 +320,42 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(
-              spacing: 16,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
+      body: LayoutBuilder(
+        builder: (context, viewport) {
+          if (viewport.maxWidth >= _mobileBreakpoint) {
+            return Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  filters,
+                  const SizedBox(height: 16),
+                  charts,
+                  const SizedBox(height: 16),
+                  Expanded(child: table),
+                ],
+              ),
+            );
+          }
+          // Phone: filters + chart alone nearly fill the screen, so a fixed
+          // Column left the table squeezed to about one row. Let the whole
+          // page scroll instead and give the table a full viewport of height -
+          // scroll past the filters/chart (drag on them, since drags on the
+          // table scroll the table itself) and the table takes the screen.
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                DropdownButton<String>(
-                  value: _location,
-                  items: ['全部', ...kLocations]
-                      .map((l) => DropdownMenuItem(value: l, child: Text('地點：$l')))
-                      .toList(),
-                  onChanged: (v) => setState(() => _location = v!),
-                ),
-                DropdownButton<String>(
-                  value: _category,
-                  items: categories.map((c) => DropdownMenuItem(value: c, child: Text('類別：$c'))).toList(),
-                  onChanged: (v) => setState(() => _category = v!),
-                ),
-                DropdownButton<String>(
-                  value: _status,
-                  items: const [
-                    DropdownMenuItem(value: '良品', child: Text('狀態：良品')),
-                    DropdownMenuItem(value: '毀損', child: Text('狀態：毀損')),
-                  ],
-                  onChanged: (v) => setState(() => _status = v!),
-                ),
-                DropdownButton<String>(
-                  value: _brand,
-                  items: brands.map((b) => DropdownMenuItem(value: b, child: Text('品牌：$b'))).toList(),
-                  onChanged: (v) => setState(() => _brand = v!),
-                ),
-                DropdownButton<String>(
-                  value: _size,
-                  items: sizes.map((s) => DropdownMenuItem(value: s, child: Text('尺寸：$s'))).toList(),
-                  onChanged: (v) => setState(() => _size = v!),
-                ),
-                SizedBox(
-                  width: 260,
-                  child: TextField(
-                    controller: _searchCtrl,
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.search),
-                      hintText: '搜尋品名 / 條碼 / 品牌',
-                      isDense: true,
-                      border: OutlineInputBorder(),
-                    ),
-                    onChanged: (v) => setState(() => _search = v),
-                  ),
-                ),
+                filters,
+                const SizedBox(height: 16),
+                charts,
+                const SizedBox(height: 16),
+                SizedBox(height: (viewport.maxHeight - 32).clamp(300.0, double.infinity), child: table),
               ],
             ),
-            const SizedBox(height: 16),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final isMobile = constraints.maxWidth < _mobileBreakpoint;
-                if (!isMobile) {
-                  return SizedBox(
-                    height: 240,
-                    child: Row(
-                      children: [
-                        Expanded(child: _ChartCard(title: '全部類別分布（數量）', child: categoryPie)),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _ChartCard(
-                            title: _category == '全部' ? '品項分布（請先選擇類別）' : '「$_category」品項分布',
-                            child: itemPie,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(child: _ChartCard(title: '庫存金額', child: valueStat)),
-                      ],
-                    ),
-                  );
-                }
-                // Mobile: charts are cramped 3-up, so show one larger chart at a
-                // time picked from a dropdown, plus a slim inline value stat.
-                final chartTitle = _mobileChart == 'category'
-                    ? '全部類別分布（數量）'
-                    : (_category == '全部' ? '品項分布（請先選擇類別）' : '「$_category」品項分布');
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        DropdownButton<String>(
-                          value: _mobileChart,
-                          items: const [
-                            DropdownMenuItem(value: 'category', child: Text('圖表：全部類別分布')),
-                            DropdownMenuItem(value: 'item', child: Text('圖表：品項分布')),
-                          ],
-                          onChanged: (v) => setState(() => _mobileChart = v!),
-                        ),
-                        const Spacer(),
-                        Text('庫存金額：', style: const TextStyle(color: Colors.grey, fontSize: 13)),
-                        Text(
-                          totalValue.toStringAsFixed(0),
-                          style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF2F5597), fontSize: 16),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      height: 260,
-                      width: double.infinity,
-                      child: _ChartCard(
-                        title: chartTitle,
-                        child: _mobileChart == 'category' ? categoryPie : itemPie,
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: Card(
-                child: tableRows.isEmpty
-                    ? const Center(child: Text('沒有符合條件的資料', style: TextStyle(color: Colors.grey)))
-                    : _InventoryPlutoGrid(
-                        rows: tableRows,
-                        statusLabel: _status,
-                        qtyFor: _qtyFor,
-                        onEdit: (r) => showEditProductDialog(context, r),
-                      ),
-              ),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -382,10 +415,7 @@ class _InventoryPlutoGridState extends State<_InventoryPlutoGrid> {
         return Text(
           qty,
           textAlign: TextAlign.right,
-          style: TextStyle(
-            color: urgent ? Colors.red : null,
-            fontWeight: urgent ? FontWeight.bold : null,
-          ),
+          style: TextStyle(color: urgent ? Colors.red : null, fontWeight: urgent ? FontWeight.bold : null),
         );
       },
     );
@@ -512,28 +542,32 @@ class _InventoryPlutoGridState extends State<_InventoryPlutoGrid> {
   List<PlutoRow> _buildRows() {
     return widget.rows.map((r) {
       final stockValue = widget.qtyFor(r) * (r.cost ?? 0);
-      return PlutoRow(cells: {
-        'edit': PlutoCell(value: ''),
-        'brand': PlutoCell(value: r.brand),
-        'category': PlutoCell(value: r.category),
-        'name': PlutoCell(value: r.name),
-        'size': PlutoCell(value: r.size ?? ''),
-        'barcode': PlutoCell(value: r.barcode),
-        'location': PlutoCell(value: r.location),
-        'qty': PlutoCell(value: widget.qtyFor(r)),
-        'good': PlutoCell(value: r.goodQty),
-        'damagedInStock': PlutoCell(value: r.damagedInStock),
-        'cost': PlutoCell(value: r.cost?.toStringAsFixed(0) ?? '-'),
-        'stockValue': PlutoCell(value: stockValue > 0 ? stockValue.toStringAsFixed(0) : '-'),
-        'nearestExpiry': PlutoCell(value: r.nearestExpiry?.toIso8601String() ?? ''),
-        'entryTime': PlutoCell(value: r.nearestExpiryEntryTime?.toIso8601String() ?? ''),
-      });
+      return PlutoRow(
+        cells: {
+          'edit': PlutoCell(value: ''),
+          'brand': PlutoCell(value: r.brand),
+          'category': PlutoCell(value: r.category),
+          'name': PlutoCell(value: r.name),
+          'size': PlutoCell(value: r.size ?? ''),
+          'barcode': PlutoCell(value: r.barcode),
+          'location': PlutoCell(value: r.location),
+          'qty': PlutoCell(value: widget.qtyFor(r)),
+          'good': PlutoCell(value: r.goodQty),
+          'damagedInStock': PlutoCell(value: r.damagedInStock),
+          'cost': PlutoCell(value: r.cost?.toStringAsFixed(0) ?? '-'),
+          'stockValue': PlutoCell(value: stockValue > 0 ? stockValue.toStringAsFixed(0) : '-'),
+          'nearestExpiry': PlutoCell(value: r.nearestExpiry?.toIso8601String() ?? ''),
+          'entryTime': PlutoCell(value: r.nearestExpiryEntryTime?.toIso8601String() ?? ''),
+        },
+      );
     }).toList();
   }
 
   String _signature() => widget.rows
-      .map((r) =>
-          '${r.barcode}#${r.location}#${widget.qtyFor(r)}#${r.goodQty}#${r.damagedInStock}#${r.cost}#${r.size}#${r.nearestExpiry}#${r.nearestExpiryEntryTime}')
+      .map(
+        (r) =>
+            '${r.barcode}#${r.location}#${widget.qtyFor(r)}#${r.goodQty}#${r.damagedInStock}#${r.cost}#${r.size}#${r.nearestExpiry}#${r.nearestExpiryEntryTime}',
+      )
       .join(';');
 
   @override
@@ -565,10 +599,7 @@ class _InventoryPlutoGridState extends State<_InventoryPlutoGrid> {
         _stateManager!.setShowColumnFilter(false);
       },
       configuration: const PlutoGridConfiguration(
-        style: PlutoGridStyleConfig(
-          gridBorderColor: Colors.transparent,
-          borderColor: Color(0xFFEEEEEE),
-        ),
+        style: PlutoGridStyleConfig(gridBorderColor: Colors.transparent, borderColor: Color(0xFFEEEEEE)),
       ),
     );
   }
@@ -600,7 +631,9 @@ class _EmptyChart extends StatelessWidget {
   const _EmptyChart();
   @override
   Widget build(BuildContext context) {
-    return const Center(child: Text('無資料', style: TextStyle(color: Colors.grey, fontSize: 12)));
+    return const Center(
+      child: Text('無資料', style: TextStyle(color: Colors.grey, fontSize: 12)),
+    );
   }
 }
 
@@ -615,10 +648,7 @@ class _ExpiryText extends StatelessWidget {
     final urgent = daysLeft <= 30; // expired or expiring within a month
     return Text(
       '${date!.year}/${date!.month}/${date!.day}',
-      style: TextStyle(
-        color: urgent ? Colors.red : null,
-        fontWeight: urgent ? FontWeight.bold : null,
-      ),
+      style: TextStyle(color: urgent ? Colors.red : null, fontWeight: urgent ? FontWeight.bold : null),
     );
   }
 }
