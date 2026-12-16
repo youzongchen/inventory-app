@@ -144,7 +144,7 @@ class _NewProductDialogState extends State<NewProductDialog> {
                 SuggestField(
                   controller: _styleCtrl,
                   label: '款式（黏貼／褲型）',
-                  options: () => styleOptionsFor(_brandCtrl.text),
+                  options: () => kDiaperStyles,
                   onChanged: (_) => setState(_composeName),
                 ),
               ],

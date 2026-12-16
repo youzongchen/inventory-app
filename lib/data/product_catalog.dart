@@ -14,13 +14,11 @@ class DiaperBrand {
   final String name;
   final List<String> aliases;
   final List<String> series;
-  final List<String> styles; // 款式：黏貼 + 該品牌對褲型的叫法
 
   const DiaperBrand(
     this.name, {
     this.aliases = const [],
     this.series = const [],
-    this.styles = const ['黏貼', '褲型'],
   });
 
   bool matches(String text) {
@@ -35,41 +33,32 @@ String _norm(String s) => s.replaceAll(RegExp(r'[\s\-\.]'), '').toLowerCase();
 const List<DiaperBrand> kDiaperBrands = [
   DiaperBrand('幫寶適',
       aliases: ['Pampers'],
-      series: ['一級幫', '極上守護', '奢寵幫', '奢寵舒適', '清新幫', '日本境內肌へのいちばん', '日本境內さらさらケア'],
-      styles: ['黏貼', '拉拉褲', '安睡褲']),
+      series: ['一級幫', '極上守護', '奢寵幫', '奢寵舒適', '清新幫', '日本境內肌へのいちばん', '日本境內さらさらケア']),
   DiaperBrand('好奇',
       aliases: ['Huggies'],
-      series: ['小森林', '裸感', '白金級', 'Natural', '韓國境內Naturemade', 'Magic Comfort', 'Skin Essentials'],
-      styles: ['黏貼', '好動褲', '好眠褲', '學習褲', '戲水褲']),
+      series: ['小森林', '裸感', '白金級', 'Natural', '韓國境內Naturemade', 'Magic Comfort', 'Skin Essentials']),
   DiaperBrand('滿意',
       aliases: ['滿意寶寶'],
-      series: ['極上呵護', '瞬潔乾爽', '極透舒膚', '吸汗抑菌', '妙兒'],
-      styles: ['黏貼', '輕巧褲', '晚安褲']),
+      series: ['極上呵護', '瞬潔乾爽', '極透舒膚', '吸汗抑菌', '妙兒']),
   DiaperBrand('MamyPoko',
       aliases: ['Mamy Poko'],
-      series: ['多啦', '夜用多啦'],
-      styles: ['輕巧褲', '黏貼']),
+      series: ['多啦', '夜用多啦']),
   DiaperBrand('大王',
       aliases: ['GOO.N', 'Goon', 'GOO.N大王'],
-      series: ['柔觸肌', '極緻防漏', '舒適安心', '境內版肌快適', '境內版'],
-      styles: ['黏貼', '褲型', '跳跳褲', '晚安褲', '戲水褲']),
+      series: ['柔觸肌', '極緻防漏', '舒適安心', '境內版肌快適', '境內版']),
   DiaperBrand('Moony',
-      series: ['一般款', 'Natural Moony', '日本境內頂級', '男寶', '女寶'],
-      styles: ['黏貼', '褲型', '晚安褲', '玩水褲']),
+      series: ['一般款', 'Natural Moony', '日本境內頂級', '男寶', '女寶']),
   DiaperBrand('妙兒舒',
       aliases: ['Merries', '妙而舒'],
-      series: ['頂柔舒護', '瞬吸舒爽', '日本版', 'First Premium'],
-      styles: ['黏貼', '褲型', '學習褲']),
+      series: ['頂柔舒護', '瞬吸舒爽', '日本版', 'First Premium']),
   DiaperBrand('Nepia',
       aliases: ['王子', '王子Nepia'],
       series: ['Whito-12', 'Whito-3', 'Whito', 'Genki']),
   DiaperBrand('巧虎',
-      series: ['日本境內'],
-      styles: ['安睡褲', '黏貼', '褲型']),
+      series: ['日本境內']),
   DiaperBrand('Mirafeel',
       aliases: ['米菲樂', '米樂菲'],
-      series: ['巧貼'],
-      styles: ['褲型', '黏貼']),
+      series: ['巧貼']),
   DiaperBrand('aiwibi',
       aliases: ['愛薇彼'],
       series: ['清新乾爽', '夜用', '夜用甄柔瞬吸', '零觸感瞬吸']),
@@ -118,8 +107,7 @@ const List<DiaperBrand> kDiaperBrands = [
   DiaperBrand('Applecrumby', series: ['Original', 'AirPlus', 'Pure Basics']),
   DiaperBrand('Mamaway',
       aliases: ['媽媽餵'],
-      series: ['高透氣水凝'],
-      styles: ['黏貼', '一拉褲']),
+      series: ['高透氣水凝']),
   DiaperBrand('寶貝天使', aliases: ['康乃馨'], series: ['奈米銀']),
 ];
 
@@ -143,9 +131,8 @@ List<String> brandOptions(List<String> existingBrands, {required bool includeDia
   return result;
 }
 
-/// 款式選單：型錄品牌用該品牌的叫法，其他品牌給通用選項。
-List<String> styleOptionsFor(String brandText) =>
-    findDiaperBrand(brandText)?.styles ?? const ['黏貼', '褲型', '學習褲'];
+/// 款式選單：只有黏貼、褲型兩種。
+const List<String> kDiaperStyles = ['黏貼', '褲型'];
 
 /// 尿布尺寸：字母（日系/台系）+ 數字（歐系 Libero / MOLTEX / Noopi 等）。
 const List<String> kDiaperSizes = [
