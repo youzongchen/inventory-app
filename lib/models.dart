@@ -7,6 +7,7 @@ class Product {
   String category;
   String brand;
   String? size; // 尺寸, optional free-text
+  int? pieces; // 片數（一包幾片）, 尿布必填
   String unitType; // '散裝' or '整箱'
   int? boxQty; // 箱入數 - only meaningful when unitType == '整箱'
   String? linkedLooseBarcode; // 對應散裝條碼 - only meaningful when unitType == '整箱'
@@ -22,6 +23,7 @@ class Product {
     this.category = '待分類',
     this.brand = '',
     this.size,
+    this.pieces,
     this.unitType = '散裝',
     this.boxQty,
     this.linkedLooseBarcode,

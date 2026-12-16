@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../data/product_catalog.dart';
 import '../models.dart';
@@ -28,6 +29,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
   late final TextEditingController _categoryCtrl;
   late final TextEditingController _brandCtrl;
   late final TextEditingController _sizeCtrl;
+  late final TextEditingController _piecesCtrl;
   late final TextEditingController _costCtrl;
   late final TextEditingController _priceCtrl;
   late final TextEditingController _marginCtrl;
@@ -49,6 +51,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
     _categoryCtrl = TextEditingController(text: p?.category ?? widget.row.category);
     _brandCtrl = TextEditingController(text: p?.brand ?? widget.row.brand);
     _sizeCtrl = TextEditingController(text: p?.size ?? '');
+    _piecesCtrl = TextEditingController(text: p?.pieces?.toString() ?? '');
     _costCtrl = TextEditingController(text: p?.cost?.toStringAsFixed(0) ?? '');
     _priceCtrl = TextEditingController(text: p?.price?.toStringAsFixed(0) ?? '');
     _marginCtrl = TextEditingController();
@@ -70,6 +73,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
     _categoryCtrl.dispose();
     _brandCtrl.dispose();
     _sizeCtrl.dispose();
+    _piecesCtrl.dispose();
     _costCtrl.dispose();
     _priceCtrl.dispose();
     _marginCtrl.dispose();
@@ -95,6 +99,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
       category: _categoryCtrl.text.trim().isEmpty ? '待分類' : _categoryCtrl.text.trim(),
       brand: _brandCtrl.text.trim(),
       size: _sizeCtrl.text.trim().isEmpty ? null : _sizeCtrl.text.trim(),
+      pieces: int.tryParse(_piecesCtrl.text.trim()),
       unitType: _unitType,
       boxQty: _unitType == '整箱' ? int.tryParse(_boxQtyCtrl.text) : null,
       linkedLooseBarcode: _unitType == '整箱' ? _linkedBarcode : null,
@@ -114,6 +119,7 @@ class _EditProductDialogState extends State<EditProductDialog> {
         o.category != updated.category ||
         o.brand != updated.brand ||
         o.size != updated.size ||
+        o.pieces != updated.pieces ||
         o.unitType != updated.unitType ||
         o.boxQty != updated.boxQty ||
         o.linkedLooseBarcode != updated.linkedLooseBarcode ||
@@ -315,6 +321,14 @@ class _EditProductDialogState extends State<EditProductDialog> {
                         (v == null || v.trim().isEmpty)
                     ? '${_categoryCtrl.text.trim()}的尺寸必填'
                     : null,
+              ),
+              const SizedBox(height: 12),
+              // 編輯時片數不強制：舊商品大多沒有片數，避免只是改個成本也被擋住
+              TextFormField(
+                controller: _piecesCtrl,
+                decoration: const InputDecoration(labelText: '片數（一包幾片）'),
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               ),
               const SizedBox(height: 12),
               Row(

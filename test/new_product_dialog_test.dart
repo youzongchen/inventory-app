@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:inventory_app/data/product_catalog.dart';
 import 'package:inventory_app/models.dart';
 import 'package:inventory_app/state/inventory_state.dart';
 import 'package:inventory_app/widgets/new_product_dialog.dart';
@@ -36,22 +37,26 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('品牌→系列→尺寸 選單自動組品名', (tester) async {
+  testWidgets('品牌→系列→款式→尺寸→片數 自動組品名', (tester) async {
     final result = <Product?>[];
     final state = await openDialog(tester, result);
 
     await pick(tester, '品牌（可從選單選或直接輸入新的）', '好奇');
-    await pick(tester, '系列（可從選單選或直接輸入）', '小森林黏貼');
+    await pick(tester, '系列（可從選單選或直接輸入）', '小森林');
+    await pick(tester, '款式（黏貼／褲型）', '黏貼');
     await pick(tester, '尺寸 *', 'S');
+    await tester.enterText(find.widgetWithText(TextFormField, '片數 *（一包幾片）'), '52');
+    await tester.pumpAndSettle();
 
     final name = tester.widget<TextFormField>(find.widgetWithText(TextFormField, '品名 *'));
-    expect(name.controller!.text, '好奇小森林黏貼S');
+    expect(name.controller!.text, '好奇小森林黏貼S 52片');
 
     await tester.tap(find.text('新增'));
     await tester.pumpAndSettle();
-    expect(result.single!.name, '好奇小森林黏貼S');
+    expect(result.single!.name, '好奇小森林黏貼S 52片');
     expect(result.single!.brand, '好奇');
     expect(result.single!.size, 'S');
+    expect(result.single!.pieces, 52);
     expect(result.single!.category, '尿布');
     expect(state.products.single.barcode, '1234567890123');
   });
@@ -64,6 +69,17 @@ void main() {
     await tester.tap(find.text('新增'));
     await tester.pumpAndSettle();
     expect(find.text('尿布的尺寸必填'), findsOneWidget);
+    expect(find.text('尿布的片數必填'), findsOneWidget);
     expect(result, isEmpty);
+  });
+
+  test('品牌選單：資料庫已有的寫法優先，型錄同品牌不重複', () {
+    final opts = brandOptions(['滿意', 'Mirafeel', 'Noopi', 'GOO.N'], includeDiaperCatalog: true);
+    expect(opts.where((b) => b == '滿意寶寶'), isEmpty);
+    expect(opts.where((b) => b == '大王'), isEmpty); // 已有 GOO.N
+    expect(opts.where((b) => b == 'Noopi').length, 1);
+    expect(opts, contains('幫寶適'));
+    expect(findDiaperBrand('GOO.N')!.series, contains('柔觸肌'));
+    expect(findDiaperBrand('米菲樂')!.name, 'Mirafeel');
   });
 }

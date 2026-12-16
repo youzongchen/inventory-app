@@ -1,148 +1,151 @@
-// 商品型錄：新條碼對話框的「品牌 → 系列 → 尺寸」下拉選單資料來源。
+// 商品型錄：新條碼對話框的「品牌 → 系列 → 款式 → 尺寸」下拉選單資料來源。
 //
-// 這只是「建議選項」，不是限制：選單裡沒有的品牌/系列/尺寸，對話框一樣可以直接打字輸入。
-// 品名會自動組成「品牌 + 系列 + 尺寸」，跟既有資料的命名習慣一致（例：好奇小森林黏貼S）。
+// 這只是「建議選項」，不是限制：選單裡沒有的品牌/系列/款式/尺寸，對話框一樣可以直接打字輸入。
+// 品名自動組成「品牌＋系列＋款式＋尺寸＋片數」，例：好奇小森林黏貼S 52片。
 //
-// 要新增品牌或系列，直接在下面的清單加一行即可。品牌名稱請沿用資料庫裡已經在用的寫法
-// （例如「滿意」不要另外寫成「滿意寶寶」），不然庫存管理頁的品牌篩選會被拆成兩個。
+// 系列只寫純系列名（小森林、極上呵護、柔觸肌…），黏貼/褲型另外放在「款式」。
+// 品牌名稱以資料庫裡已經在用的寫法為準：aliases 列出同一品牌的其他叫法，資料庫已有
+// 其中任何一個寫法時，選單只顯示資料庫那一個，不會重複出現。
+//
+// 系列資料：2026-12 由 agy 收集、Claude 抽查（柔觸肌=大王、幫寶適/滿意主要系列已核對），
+// 再加上資料庫既有品名裡出現過的系列。要新增直接在清單加一行即可。
 
-/// 台灣市面常見（含進口）的嬰兒尿布品牌與系列。
-const Map<String, List<String>> kDiaperCatalog = {
-  '幫寶適': [
-    '一級幫黏貼',
-    '一級幫拉拉褲',
-    '超薄乾爽黏貼',
-    '超薄乾爽拉拉褲',
-    '清新幫黏貼',
-    '清新幫拉拉褲',
-    '奢寵舒適黏貼',
-    '奢寵舒適拉拉褲',
-    '極上守護黏貼',
-    '極上守護拉拉褲',
-    '日本境內黏貼',
-    '日本境內拉拉褲',
-  ],
-  '好奇': [
-    '小森林黏貼',
-    '小森林好動褲',
-    '裸感好動褲',
-    '白金級黏貼',
-    '白金級好動褲',
-    '敏感肌黏貼',
-    '輕柔舒爽黏貼',
-    '好動褲',
-    '夜用褲',
-    'Natural學習褲',
-    '韓國境內黏貼',
-    '韓國境內褲型',
-  ],
-  '滿意': [
-    '瞬潔乾爽黏貼',
-    '瞬潔乾爽輕巧褲',
-    '極上呵護黏貼',
-    '極上呵護輕巧褲',
-    '極透舒膚黏貼',
-    '極透舒膚輕巧褲',
-    '晚安褲',
-    '妙兒褲',
-  ],
-  'MamyPoko': [
-    '黏貼',
-    '輕巧褲(多啦)',
-    '夜用輕巧褲(多啦)',
-    '天然棉輕巧褲',
-  ],
-  '大王': [
-    '黏貼',
-    '褲型',
-    '跳跳褲',
-    '境內版黏貼',
-    '境內版褲型',
-    '敏感肌黏貼',
-    '敏感肌褲型',
-    '夜用褲',
-  ],
-  'Moony': [
-    '黏貼',
-    '褲型',
-    '男寶褲型',
-    '女寶褲型',
-    '日本境內頂級黏貼',
-    '日本境內頂級褲型',
-  ],
-  '妙兒舒': [
-    '黏貼',
-    '褲型',
-    '頂級黏貼',
-    '頂級褲型',
-    '日本版學習褲',
-  ],
-  'Nepia': [
-    'Whito-12黏貼',
-    'Whito-12褲型',
-    'Whito-3黏貼',
-    'Genki黏貼',
-    'Genki褲型',
-  ],
-  '巧虎': [
-    '安睡褲',
-  ],
-  'Mirafeel': [
-    '黏貼',
-    '褲型',
-  ],
-  'aiwibi': [
-    '黏貼',
-    '褲型',
-    '夜用黏貼',
-    '夜用褲型',
-  ],
-  'KMOM': [
-    '黏貼',
-    '褲型',
-  ],
-  'UniDry': [
-    '黏貼',
-    '褲型',
-  ],
-  'Libero': [
-    'Touch黏貼',
-    'Comfort黏貼',
-    'Up&Go褲型',
-  ],
-  'MOLTEX': [
-    '有機黏貼',
-    '有機褲型',
-  ],
-  'Noopi': [
-    '黏貼',
-    '褲型',
-  ],
-  '活潑寶寶': [
-    '黏貼',
-    '褲型',
-  ],
-  '小淘氣': [
-    '黏貼',
-    '褲型',
-  ],
-  'Bambo Nature': [
-    '黏貼',
-    '褲型',
-  ],
-  'Naty': [
-    '黏貼',
-    '褲型',
-  ],
-  'Kirkland': [
-    '黏貼',
-    '褲型',
-  ],
-  '雀氏': [
-    '黏貼',
-    '褲型',
-  ],
-};
+class DiaperBrand {
+  final String name;
+  final List<String> aliases;
+  final List<String> series;
+  final List<String> styles; // 款式：黏貼 + 該品牌對褲型的叫法
+
+  const DiaperBrand(
+    this.name, {
+    this.aliases = const [],
+    this.series = const [],
+    this.styles = const ['黏貼', '褲型'],
+  });
+
+  bool matches(String text) {
+    final t = _norm(text);
+    if (t.isEmpty) return false;
+    return _norm(name) == t || aliases.any((a) => _norm(a) == t);
+  }
+}
+
+String _norm(String s) => s.replaceAll(RegExp(r'[\s\-\.]'), '').toLowerCase();
+
+const List<DiaperBrand> kDiaperBrands = [
+  DiaperBrand('幫寶適',
+      aliases: ['Pampers'],
+      series: ['一級幫', '極上守護', '奢寵幫', '奢寵舒適', '清新幫', '日本境內肌へのいちばん', '日本境內さらさらケア'],
+      styles: ['黏貼', '拉拉褲', '安睡褲']),
+  DiaperBrand('好奇',
+      aliases: ['Huggies'],
+      series: ['小森林', '裸感', '白金級', 'Natural', '韓國境內Naturemade', 'Magic Comfort', 'Skin Essentials'],
+      styles: ['黏貼', '好動褲', '好眠褲', '學習褲', '戲水褲']),
+  DiaperBrand('滿意',
+      aliases: ['滿意寶寶'],
+      series: ['極上呵護', '瞬潔乾爽', '極透舒膚', '吸汗抑菌', '妙兒'],
+      styles: ['黏貼', '輕巧褲', '晚安褲']),
+  DiaperBrand('MamyPoko',
+      aliases: ['Mamy Poko'],
+      series: ['多啦', '夜用多啦'],
+      styles: ['輕巧褲', '黏貼']),
+  DiaperBrand('大王',
+      aliases: ['GOO.N', 'Goon', 'GOO.N大王'],
+      series: ['柔觸肌', '極緻防漏', '舒適安心', '境內版肌快適', '境內版'],
+      styles: ['黏貼', '褲型', '跳跳褲', '晚安褲', '戲水褲']),
+  DiaperBrand('Moony',
+      series: ['一般款', 'Natural Moony', '日本境內頂級', '男寶', '女寶'],
+      styles: ['黏貼', '褲型', '晚安褲', '玩水褲']),
+  DiaperBrand('妙兒舒',
+      aliases: ['Merries', '妙而舒'],
+      series: ['頂柔舒護', '瞬吸舒爽', '日本版', 'First Premium'],
+      styles: ['黏貼', '褲型', '學習褲']),
+  DiaperBrand('Nepia',
+      aliases: ['王子', '王子Nepia'],
+      series: ['Whito-12', 'Whito-3', 'Whito', 'Genki']),
+  DiaperBrand('巧虎',
+      series: ['日本境內'],
+      styles: ['安睡褲', '黏貼', '褲型']),
+  DiaperBrand('Mirafeel',
+      aliases: ['米菲樂', '米樂菲'],
+      series: ['巧貼'],
+      styles: ['褲型', '黏貼']),
+  DiaperBrand('aiwibi',
+      aliases: ['愛薇彼'],
+      series: ['清新乾爽', '夜用', '夜用甄柔瞬吸', '零觸感瞬吸']),
+  DiaperBrand('KMOM',
+      aliases: ['K-MOM', 'MOTHER-K'],
+      series: ['頂級超薄瞬吸', '雲柔鎖水']),
+  DiaperBrand('UniDry',
+      aliases: ['優力寶', '優力乾'],
+      series: ['奢柔優選', '超薄優力褲', '柔緻寶貝', '初生優選']),
+  DiaperBrand('Libero',
+      aliases: ['麗貝樂'],
+      series: ['Touch', 'Comfort', 'Up&Go']),
+  DiaperBrand('MOLTEX',
+      aliases: ['舒比'],
+      series: ['Pure & Nature 無慮']),
+  DiaperBrand('Noopi',
+      aliases: ['Noopii', '美好'],
+      series: ['麥蘆卡']),
+  DiaperBrand('活潑寶寶'),
+  DiaperBrand('小淘氣',
+      aliases: ['Prokids'],
+      series: ['快樂天使透氣乾爽']),
+  DiaperBrand('Bambo Nature',
+      aliases: ['伴寶樂', 'Bambo'],
+      series: ['自然風', 'Dream']),
+  DiaperBrand('Naty',
+      aliases: ['Eco by Naty'],
+      series: ['Eco']),
+  DiaperBrand('Kirkland', aliases: ['科克蘭']),
+  DiaperBrand('雀氏',
+      aliases: ['Chiaus'],
+      series: ['柔潤金棉', '小微風', '天才冠軍', '樂動芯', '薄C小蠻腰']),
+  DiaperBrand('Nabizam',
+      aliases: ['那比贊'],
+      series: ['Magic Soft', 'Ultra-Thin', 'Signature', 'Cozy']),
+  DiaperBrand('Bosomi',
+      aliases: ['寶舒美'],
+      series: ['Mega Dry', 'Real Cotton', 'Wonder']),
+  DiaperBrand('Super Daddy',
+      aliases: ['超級老爹'],
+      series: ['Real Soft', 'Magic Slim']),
+  DiaperBrand('Penelope',
+      aliases: ['潘妮露'],
+      series: ['Miracle', 'First Class']),
+  DiaperBrand('Rascals', series: ['棉柔舒適']),
+  DiaperBrand('Applecrumby', series: ['Original', 'AirPlus', 'Pure Basics']),
+  DiaperBrand('Mamaway',
+      aliases: ['媽媽餵'],
+      series: ['高透氣水凝'],
+      styles: ['黏貼', '一拉褲']),
+  DiaperBrand('寶貝天使', aliases: ['康乃馨'], series: ['奈米銀']),
+];
+
+/// 依品牌欄位文字（資料庫寫法或任何別名）找型錄品牌。
+DiaperBrand? findDiaperBrand(String text) {
+  for (final b in kDiaperBrands) {
+    if (b.matches(text)) return b;
+  }
+  return null;
+}
+
+/// 品牌選單：資料庫既有品牌全部保留原寫法；型錄品牌只有在資料庫沒有同一品牌
+/// （名稱或別名都比對）時才補上。
+List<String> brandOptions(List<String> existingBrands, {required bool includeDiaperCatalog}) {
+  final result = [...existingBrands];
+  if (!includeDiaperCatalog) return result;
+  for (final b in kDiaperBrands) {
+    final alreadyThere = existingBrands.any(b.matches);
+    if (!alreadyThere) result.add(b.name);
+  }
+  return result;
+}
+
+/// 款式選單：型錄品牌用該品牌的叫法，其他品牌給通用選項。
+List<String> styleOptionsFor(String brandText) =>
+    findDiaperBrand(brandText)?.styles ?? const ['黏貼', '褲型', '學習褲'];
 
 /// 尿布尺寸：字母（日系/台系）+ 數字（歐系 Libero / MOLTEX / Noopi 等）。
 const List<String> kDiaperSizes = [

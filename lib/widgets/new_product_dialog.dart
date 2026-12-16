@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../data/product_catalog.dart';
 import '../models.dart';
@@ -29,7 +30,9 @@ class _NewProductDialogState extends State<NewProductDialog> {
   final _categoryCtrl = TextEditingController(text: kCategories.first);
   final _brandCtrl = TextEditingController();
   final _seriesCtrl = TextEditingController();
+  final _styleCtrl = TextEditingController();
   final _sizeCtrl = TextEditingController();
+  final _piecesCtrl = TextEditingController();
   final _costCtrl = TextEditingController();
   final _priceCtrl = TextEditingController();
   final _marginCtrl = TextEditingController();
@@ -37,7 +40,7 @@ class _NewProductDialogState extends State<NewProductDialog> {
   String _unitType = '散裝';
   String? _linkedBarcode;
   bool _useMarginCalc = false;
-  // 使用者自己改過品名後，就不再用 品牌+系列+尺寸 自動覆蓋
+  // 使用者自己改過品名後，就不再用 品牌+系列+款式+尺寸+片數 自動覆蓋
   bool _nameTouched = false;
 
   @override
@@ -53,7 +56,9 @@ class _NewProductDialogState extends State<NewProductDialog> {
     _categoryCtrl.dispose();
     _brandCtrl.dispose();
     _seriesCtrl.dispose();
+    _styleCtrl.dispose();
     _sizeCtrl.dispose();
+    _piecesCtrl.dispose();
     _costCtrl.dispose();
     _priceCtrl.dispose();
     _marginCtrl.dispose();
@@ -63,10 +68,13 @@ class _NewProductDialogState extends State<NewProductDialog> {
 
   void _composeName() {
     if (_nameTouched) return;
+    final pieces = _piecesCtrl.text.trim();
     _nameCtrl.text = [
       _brandCtrl.text.trim(),
       _seriesCtrl.text.trim(),
+      _styleCtrl.text.trim(),
       _sizeCtrl.text.trim(),
+      if (pieces.isNotEmpty) ' $pieces片',
     ].join();
   }
 
@@ -117,22 +125,29 @@ class _NewProductDialogState extends State<NewProductDialog> {
               SuggestField(
                 controller: _brandCtrl,
                 label: '品牌（可從選單選或直接輸入新的）',
-                options: () => [
-                  if (_isDiaper) ...kDiaperCatalog.keys,
-                  ...state.brands,
-                ],
+                // 資料庫已有的品牌名稱優先；型錄裡同一個品牌（含別名）就不再重複列出
+                options: () => brandOptions(state.brands, includeDiaperCatalog: _isDiaper),
                 onChanged: (_) => setState(_composeName),
               ),
               const SizedBox(height: 12),
               SuggestField(
                 controller: _seriesCtrl,
                 label: '系列（可從選單選或直接輸入）',
-                helperText: _isDiaper && !kDiaperCatalog.containsKey(_brandCtrl.text.trim())
+                helperText: _isDiaper && findDiaperBrand(_brandCtrl.text) == null
                     ? '先選品牌，這裡就會列出該品牌的系列'
                     : null,
-                options: () => kDiaperCatalog[_brandCtrl.text.trim()] ?? const <String>[],
+                options: () => findDiaperBrand(_brandCtrl.text)?.series ?? const <String>[],
                 onChanged: (_) => setState(_composeName),
               ),
+              if (_isDiaper) ...[
+                const SizedBox(height: 12),
+                SuggestField(
+                  controller: _styleCtrl,
+                  label: '款式（黏貼／褲型）',
+                  options: () => styleOptionsFor(_brandCtrl.text),
+                  onChanged: (_) => setState(_composeName),
+                ),
+              ],
               const SizedBox(height: 12),
               SuggestField(
                 controller: _sizeCtrl,
@@ -145,10 +160,23 @@ class _NewProductDialogState extends State<NewProductDialog> {
               ),
               const SizedBox(height: 12),
               TextFormField(
+                controller: _piecesCtrl,
+                decoration: InputDecoration(
+                  labelText: _isDiaper ? '片數 *（一包幾片）' : '片數（選填）',
+                ),
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                onChanged: (_) => setState(_composeName),
+                validator: (v) => _isDiaper && (int.tryParse(v?.trim() ?? '') ?? 0) <= 0
+                    ? '尿布的片數必填'
+                    : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
                 controller: _nameCtrl,
                 decoration: const InputDecoration(
                   labelText: '品名 *',
-                  helperText: '會自動帶入「品牌＋系列＋尺寸」，也可以自己改',
+                  helperText: '自動帶入「品牌＋系列＋款式＋尺寸＋片數」，也可以自己改',
                 ),
                 onChanged: (v) => _nameTouched = v.trim().isNotEmpty,
                 validator: (v) =>
@@ -254,6 +282,7 @@ class _NewProductDialogState extends State<NewProductDialog> {
               category: _categoryCtrl.text.trim().isEmpty ? '待分類' : _categoryCtrl.text.trim(),
               brand: _brandCtrl.text.trim(),
               size: _sizeCtrl.text.trim().isEmpty ? null : _sizeCtrl.text.trim(),
+              pieces: int.tryParse(_piecesCtrl.text.trim()),
               unitType: _unitType,
               boxQty: _unitType == '整箱' ? int.tryParse(_boxQtyCtrl.text) : null,
               linkedLooseBarcode: _unitType == '整箱' ? _linkedBarcode : null,

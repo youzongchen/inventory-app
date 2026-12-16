@@ -13,7 +13,7 @@ const _sheetOverview = '總覽';
 // 那是 UI 呈現順序，跟底層儲存順序是分開的。
 const _productHeaders = [
   '條碼', '品名', '類別', '品牌', '整箱或散裝', '箱入數',
-  '對應散裝條碼', '成本', '售價', '安全庫存量', '建立日期', '備註', '尺寸',
+  '對應散裝條碼', '成本', '售價', '安全庫存量', '建立日期', '備註', '尺寸', '片數',
 ];
 
 const _txHeaders = ['交易編號', '條碼', '品名', '地點', '日期', '時間', '類型', '損壞', '有效期限', '備註'];
@@ -91,6 +91,7 @@ class ExcelRepo {
           safetyStock: _int(row.elementAtOrNull(9)?.value),
           createdAt: DateTime.tryParse(_s(row.elementAtOrNull(10)?.value)),
           note: _s(row.elementAtOrNull(11)?.value),
+          pieces: _int(row.elementAtOrNull(13)?.value),
           size: _s(row.elementAtOrNull(12)?.value).isEmpty
               ? null
               : _s(row.elementAtOrNull(12)?.value),
@@ -185,6 +186,7 @@ class ExcelRepo {
         _cv(p.createdAt?.toIso8601String().substring(0, 10)),
         _cv(p.note),
         _cv(p.size),
+        _cv(p.pieces),
       ]);
     }
 
