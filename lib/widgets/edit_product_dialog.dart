@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../data/product_catalog.dart';
 import '../models.dart';
 import '../state/inventory_state.dart';
+import 'suggest_field.dart';
 
 /// Lets the user edit a product's master data (category, brand, cost, ...)
 /// and reconcile its current stock quantity at [row.location].
@@ -305,9 +307,14 @@ class _EditProductDialogState extends State<EditProductDialog> {
                 decoration: const InputDecoration(labelText: '品牌'),
               ),
               const SizedBox(height: 12),
-              TextFormField(
+              SuggestField(
                 controller: _sizeCtrl,
-                decoration: const InputDecoration(labelText: '尺寸（選填）'),
+                label: '尺寸（尿布、衣服必填）',
+                options: () => sizeOptionsFor(_categoryCtrl.text),
+                validator: (v) => isSizeRequired(_categoryCtrl.text) &&
+                        (v == null || v.trim().isEmpty)
+                    ? '${_categoryCtrl.text.trim()}的尺寸必填'
+                    : null,
               ),
               const SizedBox(height: 12),
               Row(

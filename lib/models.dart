@@ -1,4 +1,4 @@
-const kCategories = ['尿布', '雜貨', '清潔用品', '食品', '其他', '待分類'];
+const kCategories = ['尿布', '衣服', '雜貨', '清潔用品', '食品', '其他', '待分類'];
 const kLocations = ['家裡', '公司'];
 
 class Product {

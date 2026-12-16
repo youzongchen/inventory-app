@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../data/product_catalog.dart';
 import '../models.dart';
 import '../state/inventory_state.dart';
+import 'suggest_field.dart';
 
 /// Shown when a scanned barcode has no match in 資料庫.
 /// Returns the newly created Product, or null if cancelled.
@@ -26,6 +28,7 @@ class _NewProductDialogState extends State<NewProductDialog> {
   final _nameCtrl = TextEditingController();
   final _categoryCtrl = TextEditingController(text: kCategories.first);
   final _brandCtrl = TextEditingController();
+  final _seriesCtrl = TextEditingController();
   final _sizeCtrl = TextEditingController();
   final _costCtrl = TextEditingController();
   final _priceCtrl = TextEditingController();
@@ -34,6 +37,8 @@ class _NewProductDialogState extends State<NewProductDialog> {
   String _unitType = '散裝';
   String? _linkedBarcode;
   bool _useMarginCalc = false;
+  // 使用者自己改過品名後，就不再用 品牌+系列+尺寸 自動覆蓋
+  bool _nameTouched = false;
 
   @override
   void initState() {
@@ -47,12 +52,22 @@ class _NewProductDialogState extends State<NewProductDialog> {
     _nameCtrl.dispose();
     _categoryCtrl.dispose();
     _brandCtrl.dispose();
+    _seriesCtrl.dispose();
     _sizeCtrl.dispose();
     _costCtrl.dispose();
     _priceCtrl.dispose();
     _marginCtrl.dispose();
     _boxQtyCtrl.dispose();
     super.dispose();
+  }
+
+  void _composeName() {
+    if (_nameTouched) return;
+    _nameCtrl.text = [
+      _brandCtrl.text.trim(),
+      _seriesCtrl.text.trim(),
+      _sizeCtrl.text.trim(),
+    ].join();
   }
 
   void _recomputeAutoPrice() {
@@ -62,6 +77,9 @@ class _NewProductDialogState extends State<NewProductDialog> {
     if (cost == null || margin == null) return;
     _priceCtrl.text = (cost * (1 + margin / 100)).toStringAsFixed(0);
   }
+
+  bool get _isDiaper => _categoryCtrl.text.trim() == '尿布';
+  bool get _sizeRequired => isSizeRequired(_categoryCtrl.text);
 
   @override
   Widget build(BuildContext context) {
@@ -87,55 +105,54 @@ class _NewProductDialogState extends State<NewProductDialog> {
                 style: const TextStyle(color: Colors.grey),
               ),
               const SizedBox(height: 12),
+              SuggestField(
+                controller: _categoryCtrl,
+                label: '類別 *（可從選單選或直接輸入新的）',
+                options: () => [...kCategories, ...state.categories],
+                onChanged: (_) => setState(() {}),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? '請選擇類別' : null,
+              ),
+              const SizedBox(height: 12),
+              SuggestField(
+                controller: _brandCtrl,
+                label: '品牌（可從選單選或直接輸入新的）',
+                options: () => [
+                  if (_isDiaper) ...kDiaperCatalog.keys,
+                  ...state.brands,
+                ],
+                onChanged: (_) => setState(_composeName),
+              ),
+              const SizedBox(height: 12),
+              SuggestField(
+                controller: _seriesCtrl,
+                label: '系列（可從選單選或直接輸入）',
+                helperText: _isDiaper && !kDiaperCatalog.containsKey(_brandCtrl.text.trim())
+                    ? '先選品牌，這裡就會列出該品牌的系列'
+                    : null,
+                options: () => kDiaperCatalog[_brandCtrl.text.trim()] ?? const <String>[],
+                onChanged: (_) => setState(_composeName),
+              ),
+              const SizedBox(height: 12),
+              SuggestField(
+                controller: _sizeCtrl,
+                label: _sizeRequired ? '尺寸 *' : '尺寸（選填）',
+                options: () => sizeOptionsFor(_categoryCtrl.text),
+                onChanged: (_) => setState(_composeName),
+                validator: (v) => _sizeRequired && (v == null || v.trim().isEmpty)
+                    ? '${_categoryCtrl.text.trim()}的尺寸必填'
+                    : null,
+              ),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _nameCtrl,
-                decoration: const InputDecoration(labelText: '品名 *'),
+                decoration: const InputDecoration(
+                  labelText: '品名 *',
+                  helperText: '會自動帶入「品牌＋系列＋尺寸」，也可以自己改',
+                ),
+                onChanged: (v) => _nameTouched = v.trim().isNotEmpty,
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? '請輸入品名' : null,
-              ),
-              const SizedBox(height: 12),
-              Autocomplete<String>(
-                optionsBuilder: (v) {
-                  final opts = <String>{...kCategories, ...state.categories};
-                  if (v.text.trim().isEmpty) return opts;
-                  return opts.where(
-                    (c) => c.toLowerCase().contains(v.text.trim().toLowerCase()),
-                  );
-                },
-                initialValue: TextEditingValue(text: _categoryCtrl.text),
-                onSelected: (v) => _categoryCtrl.text = v,
-                fieldViewBuilder: (context, controller, focusNode, onSubmitted) {
-                  controller.addListener(() => _categoryCtrl.text = controller.text);
-                  return TextFormField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    decoration: const InputDecoration(labelText: '類別（可從選單選或直接輸入新的）'),
-                  );
-                },
-              ),
-              const SizedBox(height: 12),
-              Autocomplete<String>(
-                optionsBuilder: (v) {
-                  if (v.text.trim().isEmpty) return state.brands;
-                  return state.brands.where(
-                    (b) => b.toLowerCase().contains(v.text.trim().toLowerCase()),
-                  );
-                },
-                onSelected: (v) => _brandCtrl.text = v,
-                fieldViewBuilder: (context, controller, focusNode, onSubmitted) {
-                  // Keep our own controller in sync so the submit handler can read it.
-                  controller.addListener(() => _brandCtrl.text = controller.text);
-                  return TextFormField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    decoration: const InputDecoration(labelText: '品牌（選填，可從既有品牌選或直接輸入新的）'),
-                  );
-                },
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: _sizeCtrl,
-                decoration: const InputDecoration(labelText: '尺寸（選填）'),
               ),
               const SizedBox(height: 12),
               Row(

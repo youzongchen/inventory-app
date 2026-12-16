@@ -64,7 +64,8 @@ class _ScanScreenState extends State<ScanScreen> {
     final picked = await showDatePicker(
       context: context,
       initialDate: row.expiryDate ?? now,
-      firstDate: DateTime(now.year - 1),
+      // 從 2023 年起都可以選：舊貨/盤點補登時效期可能早就過了
+      firstDate: DateTime(2023),
       lastDate: DateTime(now.year + 10),
     );
     if (picked != null) {
