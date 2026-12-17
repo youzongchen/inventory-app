@@ -1,7 +1,7 @@
 // 商品型錄：新條碼對話框的「品牌 → 系列 → 款式 → 尺寸」下拉選單資料來源。
 //
 // 這只是「建議選項」，不是限制：選單裡沒有的品牌/系列/款式/尺寸，對話框一樣可以直接打字輸入。
-// 品名自動組成「品牌＋系列＋款式＋尺寸＋片數」，例：好奇小森林黏貼S 52片。
+// 品名自動組成「系列＋款式＋尺寸＋片數」（品牌另有欄位，跟資料庫既有品名一樣不重複寫），例：小森林黏貼S 52片。
 //
 // 系列只寫純系列名（小森林、極上呵護、柔觸肌…），黏貼/褲型另外放在「款式」。
 // 品牌名稱以資料庫裡已經在用的寫法為準：aliases 列出同一品牌的其他叫法，資料庫已有
@@ -24,7 +24,9 @@ class DiaperBrand {
   bool matches(String text) {
     final t = _norm(text);
     if (t.isEmpty) return false;
-    return _norm(name) == t || aliases.any((a) => _norm(a) == t);
+    // 資料庫的品牌常是中英合併寫法（Pampers幫寶適、HUSSIGE好奇、MamyPoko滿意寶寶），
+    // 所以「含有」型錄名稱或別名就算同一品牌。
+    return [name, ...aliases].map(_norm).any((k) => t == k || (k.length >= 2 && t.contains(k)));
   }
 }
 
@@ -35,22 +37,20 @@ const List<DiaperBrand> kDiaperBrands = [
       aliases: ['Pampers'],
       series: ['一級幫', '極上守護', '奢寵幫', '奢寵舒適', '清新幫', '日本境內肌へのいちばん', '日本境內さらさらケア']),
   DiaperBrand('好奇',
-      aliases: ['Huggies'],
+      aliases: ['Huggies', 'HUSSIGE'],
       series: ['小森林', '裸感', '白金級', 'Natural', '韓國境內Naturemade', 'Magic Comfort', 'Skin Essentials']),
-  DiaperBrand('滿意',
-      aliases: ['滿意寶寶'],
-      series: ['極上呵護', '瞬潔乾爽', '極透舒膚', '吸汗抑菌', '妙兒']),
-  DiaperBrand('MamyPoko',
-      aliases: ['Mamy Poko'],
-      series: ['多啦', '夜用多啦']),
+  // 資料庫把 MamyPoko 和滿意寶寶（含活潑寶寶、MOONY 寶可夢晚安褲）記在同一個品牌
+  DiaperBrand('滿意寶寶',
+      aliases: ['滿意', 'MamyPoko', 'Mamy Poko'],
+      series: ['極上呵護', '瞬潔乾爽', '多啦A夢', '活潑寶寶', '吸汗抑菌', '晚安褲', '寶可夢晚安褲']),
   DiaperBrand('大王',
-      aliases: ['GOO.N', 'Goon', 'GOO.N大王'],
-      series: ['柔觸肌', '極緻防漏', '舒適安心', '境內版肌快適', '境內版']),
+      aliases: ['GOO.N', 'Goon'],
+      series: ['柔觸肌', '極致防漏', '敏感肌', '迪士尼', '舒適安心', '境內版肌快適', '境內版']),
   DiaperBrand('Moony',
-      series: ['一般款', 'Natural Moony', '日本境內頂級', '男寶', '女寶']),
+      series: ['一般款', 'Natural Moony', '日本境內頂級', '男寶', '女寶', '寶可夢']),
   DiaperBrand('妙兒舒',
       aliases: ['Merries', '妙而舒'],
-      series: ['頂柔舒護', '瞬吸舒爽', '日本版', 'First Premium']),
+      series: ['極透舒膚', '頂柔舒護', '瞬吸舒爽', '妙兒褲', '日本版', 'First Premium']),
   DiaperBrand('Nepia',
       aliases: ['王子', '王子Nepia'],
       series: ['Whito-12', 'Whito-3', 'Whito', 'Genki']),
@@ -61,7 +61,7 @@ const List<DiaperBrand> kDiaperBrands = [
       series: ['巧貼']),
   DiaperBrand('aiwibi',
       aliases: ['愛薇彼'],
-      series: ['清新乾爽', '夜用', '夜用甄柔瞬吸', '零觸感瞬吸']),
+      series: ['日用', '夜用', '清新乾爽', '夜用甄柔瞬吸', '零觸感瞬吸']),
   DiaperBrand('KMOM',
       aliases: ['K-MOM', 'MOTHER-K'],
       series: ['頂級超薄瞬吸', '雲柔鎖水']),
@@ -77,7 +77,6 @@ const List<DiaperBrand> kDiaperBrands = [
   DiaperBrand('Noopi',
       aliases: ['Noopii', '美好'],
       series: ['麥蘆卡']),
-  DiaperBrand('活潑寶寶'),
   DiaperBrand('小淘氣',
       aliases: ['Prokids'],
       series: ['快樂天使透氣乾爽']),

@@ -49,11 +49,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final name = tester.widget<TextFormField>(find.widgetWithText(TextFormField, '品名 *'));
-    expect(name.controller!.text, '好奇小森林黏貼S 52片');
+    expect(name.controller!.text, '小森林黏貼S 52片');
 
     await tester.tap(find.text('新增'));
     await tester.pumpAndSettle();
-    expect(result.single!.name, '好奇小森林黏貼S 52片');
+    expect(result.single!.name, '小森林黏貼S 52片');
     expect(result.single!.brand, '好奇');
     expect(result.single!.size, 'S');
     expect(result.single!.pieces, 52);
@@ -74,12 +74,23 @@ void main() {
   });
 
   test('品牌選單：資料庫已有的寫法優先，型錄同品牌不重複', () {
-    final opts = brandOptions(['滿意', 'Mirafeel', 'Noopi', 'GOO.N'], includeDiaperCatalog: true);
-    expect(opts.where((b) => b == '滿意寶寶'), isEmpty);
-    expect(opts.where((b) => b == '大王'), isEmpty); // 已有 GOO.N
-    expect(opts.where((b) => b == 'Noopi').length, 1);
-    expect(opts, contains('幫寶適'));
-    expect(findDiaperBrand('GOO.N')!.series, contains('柔觸肌'));
-    expect(findDiaperBrand('米菲樂')!.name, 'Mirafeel');
+    // 試算表實際的品牌寫法（2026-12-17）
+    const existing = [
+      'Noopii美好', 'MamyPoko滿意寶寶', 'GOO.N大王', 'Mother-k', 'Aiwibi愛薇彼',
+      'Pampers幫寶適', 'HUSSIGE好奇', 'Mirafeel', 'MOLTEX舒比', 'Nepia', 'UniDry優力寶',
+      'Merries妙兒舒', 'Genki日本王子', 'Libero麗貝樂', '小淘氣', 'Mamaway媽媽餵', '麗貝樂',
+    ];
+    final opts = brandOptions(existing, includeDiaperCatalog: true);
+    // 型錄裡跟既有品牌重複的一個都不能多出來
+    for (final dup in ['幫寶適', '好奇', '滿意寶寶', '大王', 'KMOM', 'aiwibi', 'MOLTEX', 'Noopi',
+        'UniDry', '妙兒舒', 'Libero', 'Mamaway', '小淘氣']) {
+      expect(opts.where((b) => b == dup).length, existing.where((b) => b == dup).length, reason: dup);
+    }
+    expect(opts.take(existing.length), existing);
+    expect(opts, contains('Moony')); // 資料庫沒有的品牌照樣補上
+    expect(findDiaperBrand('GOO.N大王')!.series, contains('柔觸肌'));
+    expect(findDiaperBrand('HUSSIGE好奇')!.series, contains('小森林'));
+    expect(findDiaperBrand('MamyPoko滿意寶寶')!.series, contains('極上呵護'));
+    expect(findDiaperBrand('Merries妙兒舒')!.series, contains('極透舒膚'));
   });
 }

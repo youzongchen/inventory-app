@@ -40,7 +40,7 @@ class _NewProductDialogState extends State<NewProductDialog> {
   String _unitType = '散裝';
   String? _linkedBarcode;
   bool _useMarginCalc = false;
-  // 使用者自己改過品名後，就不再用 品牌+系列+款式+尺寸+片數 自動覆蓋
+  // 使用者自己改過品名後，就不再用 系列+款式+尺寸+片數 自動覆蓋
   bool _nameTouched = false;
 
   @override
@@ -70,7 +70,6 @@ class _NewProductDialogState extends State<NewProductDialog> {
     if (_nameTouched) return;
     final pieces = _piecesCtrl.text.trim();
     _nameCtrl.text = [
-      _brandCtrl.text.trim(),
       _seriesCtrl.text.trim(),
       _styleCtrl.text.trim(),
       _sizeCtrl.text.trim(),
@@ -176,7 +175,7 @@ class _NewProductDialogState extends State<NewProductDialog> {
                 controller: _nameCtrl,
                 decoration: const InputDecoration(
                   labelText: '品名 *',
-                  helperText: '自動帶入「品牌＋系列＋款式＋尺寸＋片數」，也可以自己改',
+                  helperText: '自動帶入「系列＋款式＋尺寸＋片數」，也可以自己改',
                 ),
                 onChanged: (v) => _nameTouched = v.trim().isNotEmpty,
                 validator: (v) =>
